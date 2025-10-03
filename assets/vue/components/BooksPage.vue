@@ -1,183 +1,180 @@
 <template>
-  <div class="books-page">
-    <div class="page-header">
-      <h2>Catalogue des livres</h2>
-      <div class="stats">
-        <span>{{ totalItems }} livre(s) trouvé(s)</span>
-      </div>
-    </div>
-
-    <!-- Filters -->
-    <div class="filters">
-      <div class="filter-group filter-with-clear">
-        <input
-          v-model="filters.title"
-          @input="applyFilters"
-          placeholder="Rechercher par titre..."
-          class="form-control"
-          list="titles-list"
-        >
-        <button
-          v-if="filters.title"
-          @click="clearFilter('title')"
-          class="clear-btn"
-          type="button"
-        >×</button>
-        <datalist id="titles-list">
-          <option v-for="title in titlesList" :key="title" :value="title">{{ title }}</option>
-        </datalist>
-      </div>
-      <div class="filter-group filter-with-clear">
-        <input
-          v-model="filters.author"
-          @input="applyFilters"
-          placeholder="Rechercher par auteur..."
-          class="form-control"
-          list="authors-list"
-        >
-        <button
-          v-if="filters.author"
-          @click="clearFilter('author')"
-          class="clear-btn"
-          type="button"
-        >×</button>
-        <datalist id="authors-list">
-          <option v-for="author in authorsList" :key="author" :value="author">{{ author }}</option>
-        </datalist>
-      </div>
-      <div class="filter-group">
-        <select v-model="filters.itemsPerPage" @change="applyFilters" class="form-control">
-          <option value="10">10 par page</option>
-          <option value="25">25 par page</option>
-          <option value="50">50 par page</option>
-          <option value="100">100 par page</option>
-        </select>
-      </div>
-      <div class="filter-group">
-        <select v-model="filters.sortBy" @change="applyFilters" class="form-control">
-          <option value="">Trier par...</option>
-          <option value="title">Titre</option>
-          <option value="publishedAt">Date de publication</option>
-          <option value="price">Prix</option>
-        </select>
-      </div>
-      <div class="filter-group">
-        <select v-model="filters.sortOrder" @change="applyFilters" class="form-control">
-          <option value="asc">Croissant</option>
-          <option value="desc">Décroissant</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Loading -->
-    <div v-if="loading" class="loading">
-      Chargement des livres...
-    </div>
-
-    <!-- Error -->
-    <div v-if="error" class="error">
-      {{ error }}
-    </div>
-
-    <!-- Books Grid -->
-    <div v-if="!loading && !error" class="books-grid">
-      <div v-for="book in books" :key="book.id" class="book-card">
-        <div class="book-header">
-          <h3 class="book-title">{{ book.title }}</h3>
-          <div class="book-author">
-            <strong>{{ book.author?.firstName }} {{ book.author?.lastName }}</strong>
+  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
+    <div class="max-w-7xl mx-auto">
+      <!-- Header -->
+      <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-3xl font-bold text-gray-800">📚 Book Catalog</h2>
+            <p class="text-gray-600 mt-1">Discover our collection of {{ totalItems }} books</p>
+          </div>
+          <div class="text-right">
+            <span class="text-4xl font-bold text-indigo-600">{{ totalItems }}</span>
+            <p class="text-sm text-gray-500">Total Books</p>
           </div>
         </div>
+      </div>
 
-        <div class="book-details">
-          <div class="book-meta">
-            <span v-if="book.publishedAt" class="published-date">
-              Publié: {{ formatDate(book.publishedAt) }}
-            </span>
-          </div>
-
-          <div v-if="book.description" class="book-description">
-            {{ truncateText(book.description, 150) }}
-          </div>
-
-          <div class="book-categories" v-if="book.categories && book.categories.length">
-            <span
-              v-for="category in book.categories"
-              :key="category.id"
-              class="category-tag"
-              :style="{ backgroundColor: category.color }"
+      <!-- Filters -->
+      <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">🔍 Search & Filter</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="relative">
+            <input
+              v-model="filters.title"
+              @input="applyFilters"
+              placeholder="Search by title..."
+              class="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              list="titles-list"
             >
-              {{ category.name }}
-            </span>
+            <button
+              v-if="filters.title"
+              @click="clearFilter('title')"
+              class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 bg-red-500 text-white rounded-full hover:bg-red-600 transition"
+              type="button"
+            >×</button>
+            <datalist id="titles-list">
+              <option v-for="title in titlesList" :key="title" :value="title">{{ title }}</option>
+            </datalist>
           </div>
 
-          <div class="book-publisher" v-if="book.publisher">
-            <strong>Éditeur:</strong> {{ book.publisher.name }}
+          <div class="relative">
+            <input
+              v-model="filters.author"
+              @input="applyFilters"
+              placeholder="Search by author..."
+              class="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              list="authors-list"
+            >
+            <button
+              v-if="filters.author"
+              @click="clearFilter('author')"
+              class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 bg-red-500 text-white rounded-full hover:bg-red-600 transition"
+              type="button"
+            >×</button>
+            <datalist id="authors-list">
+              <option v-for="author in authorsList" :key="author" :value="author">{{ author }}</option>
+            </datalist>
           </div>
+
+          <select v-model="filters.itemsPerPage" @change="applyFilters" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+            <option value="10">10 per page</option>
+            <option value="25">25 per page</option>
+            <option value="50">50 per page</option>
+            <option value="100">100 per page</option>
+          </select>
+
+          <select v-model="filters.sortBy" @change="applyFilters" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+            <option value="">Sort by...</option>
+            <option value="title">Title</option>
+            <option value="publishedAt">Publication Date</option>
+            <option value="price">Price</option>
+          </select>
+
+          <select v-model="filters.sortOrder" @change="applyFilters" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
         </div>
+      </div>
 
-        <div class="book-footer">
-          <div class="book-price">
-            <strong>{{ book.price }} €</strong>
-          </div>
-          <div class="book-stock" :class="{ 'low-stock': book.stock < 10, 'out-of-stock': book.stock === 0 }">
-            {{ book.stock === 0 ? 'Rupture de stock' : `${book.stock} en stock` }}
+      <!-- Loading -->
+      <div v-if="loading" class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+        <p class="text-indigo-600 mt-4 font-semibold">Loading books...</p>
+      </div>
+
+      <!-- Error -->
+      <div v-if="error" class="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg mb-6">
+        <p class="text-red-700">{{ error }}</p>
+      </div>
+
+      <!-- Books Grid -->
+      <div v-if="!loading && !error" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div v-for="book in books" :key="book.id" class="bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
+          <div class="p-6">
+            <div class="mb-4">
+              <h3 class="text-xl font-bold text-gray-800 mb-2 line-clamp-2">{{ book.title }}</h3>
+              <p class="text-indigo-600 font-semibold">{{ book.author?.firstName }} {{ book.author?.lastName }}</p>
+            </div>
+
+            <div class="space-y-3 mb-4">
+              <p v-if="book.publishedAt" class="text-sm text-gray-500">
+                📅 {{ formatDate(book.publishedAt) }}
+              </p>
+
+              <p v-if="book.description" class="text-gray-600 text-sm line-clamp-3">
+                {{ book.description }}
+              </p>
+
+              <div v-if="book.categories && book.categories.length" class="flex flex-wrap gap-2">
+                <span
+                  v-for="category in book.categories"
+                  :key="category.id"
+                  class="px-3 py-1 rounded-full text-xs font-semibold text-white"
+                  :style="{ backgroundColor: category.color }"
+                >
+                  {{ category.name }}
+                </span>
+              </div>
+
+              <p v-if="book.publisher" class="text-sm text-gray-500">
+                🏢 {{ book.publisher.name }}
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-gray-200 flex justify-between items-center">
+              <span class="text-2xl font-bold text-green-600">{{ book.price }} €</span>
+              <span
+                class="px-3 py-1 rounded-full text-sm font-semibold"
+                :class="{
+                  'bg-green-100 text-green-700': book.stock > 10,
+                  'bg-yellow-100 text-yellow-700': book.stock > 0 && book.stock <= 10,
+                  'bg-red-100 text-red-700': book.stock === 0
+                }"
+              >
+                {{ book.stock === 0 ? '❌ Out of stock' : `✅ ${book.stock} in stock` }}
+              </span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Pagination -->
-    <div v-if="!loading && !error && totalPages > 1" class="pagination">
-      <button
-        @click="goToPage(currentPage - 1)"
-        :disabled="currentPage <= 1"
-        class="btn btn-outline"
-      >
-        Précédent
-      </button>
+      <!-- Pagination -->
+      <div v-if="!loading && !error && totalPages > 1" class="mt-8 flex justify-center items-center gap-4">
+        <button
+          @click="goToPage(currentPage - 1)"
+          :disabled="currentPage <= 1"
+          class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+        >
+          ← Previous
+        </button>
 
-      <span class="page-info">
-        Page {{ currentPage }} sur {{ totalPages }}
-      </span>
+        <span class="text-gray-700 font-semibold">
+          Page {{ currentPage }} of {{ totalPages }}
+        </span>
 
-      <button
-        @click="goToPage(currentPage + 1)"
-        :disabled="currentPage >= totalPages"
-        class="btn btn-outline"
-      >
-        Suivant
-      </button>
+        <button
+          @click="goToPage(currentPage + 1)"
+          :disabled="currentPage >= totalPages"
+          class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+        >
+          Next →
+        </button>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
 import ApiService from '../services/ApiService.js';
+import { defaultBooksState } from '../composables/useBooksData.js';
 
 export default {
   name: 'BooksPage',
   props: ['token'],
   data() {
-    return {
-      books: [],
-      loading: false,
-      error: null,
-      currentPage: 1,
-      totalPages: 1,
-      totalItems: 0,
-      filters: {
-        title: '',
-        author: '',
-        isbn: '',
-        itemsPerPage: 10,
-        sortBy: '',
-        sortOrder: 'asc'
-      },
-      debounceTimer: null,
-      titlesList: [],
-      authorsList: []
-    }
+    return { ...defaultBooksState }
   },
   async mounted() {
     await this.loadBooks();
@@ -258,7 +255,7 @@ export default {
             .map(book => `${book.author.firstName} ${book.author.lastName}`)
         )].sort();
       } catch (error) {
-        console.error('Erreur lors du chargement des listes:', error);
+        this.error = 'Erreur lors du chargement des listes';
       }
     },
 
@@ -270,37 +267,3 @@ export default {
 }
 </script>
 
-<style scoped>
-.filter-with-clear {
-  position: relative;
-}
-
-.filter-with-clear .clear-btn {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: #dc3545;
-  color: white;
-  border: none;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  transition: background-color 0.2s;
-}
-
-.filter-with-clear .clear-btn:hover {
-  background: #c82333;
-}
-
-.filter-with-clear input.form-control {
-  padding-right: 36px;
-}
-</style>
